@@ -153,13 +153,13 @@ class Processor
 			return;
 		}
 
-		// Change state if it's settled
-		if ($invoice->isSettled()) {
-			$orderStatus = (string) $this->configuration->get(Constants::CONFIGURATION_ORDER_STATE_PAID);
-		}
-
-		// Transaction was marked completed via BTCPay Server
-		if ($invoice->isMarked()) {
+		// Only an invoice whose status is Settled proves the payment. The SDK's
+		// isSettled() also returns true for an Expired invoice whose
+		// additionalStatus is PaidLate (the payment may be an unconfirmed,
+		// replaceable transaction), and isMarked() is also true for invoices the
+		// merchant marked invalid. A manual "mark paid" sets the Settled status,
+		// so the status field covers both settlement paths.
+		if (Invoice::STATUS_SETTLED === $invoice->getStatus()) {
 			$orderStatus = (string) $this->configuration->get(Constants::CONFIGURATION_ORDER_STATE_PAID);
 		}
 
@@ -406,7 +406,7 @@ class Processor
 			$invoice->isProcessing(),
 			$invoice->isPaidLate(),
 			$invoice->isOverpaid(),
-			$invoice->isSettled()
+			Invoice::STATUS_SETTLED === $invoice->getStatus()
 		)) {
 			\PrestaShopLogger::addLog(\sprintf("[INFO] Invoice '%s' has not received a payment yet, skipping order creation", $invoice->getId()), \PrestaShopLogger::LOG_SEVERITY_LEVEL_INFORMATIVE, null, 'BitcoinPayment', $bitcoinPayment->getId());
 
@@ -534,6 +534,15 @@ class Processor
 			return false;
 		}
 
+		// Never mark an order paid unless the invoice status itself is Settled;
+		// Expired/Invalid invoices with PaidLate or Marked additional statuses must
+		// not complete payment.
+		if ($targetPaid && Invoice::STATUS_SETTLED !== $invoice->getStatus()) {
+			\PrestaShopLogger::addLog(\sprintf("[ERROR] Refusing to mark order paid; invoice '%s' has status '%s' instead of 'Settled'", $invoice->getId(), $invoice->getStatus()), \PrestaShopLogger::LOG_SEVERITY_LEVEL_ERROR, null, 'Order', $order->id);
+
+			return false;
+		}
+
 		// Verify the invoice still matches the checkout snapshot before marking paid
 		if ($targetPaid && false === $this->checkoutValueHolds($bitcoinPayment, $invoice, null, $order)) {
 			\PrestaShopLogger::addLog(\sprintf("[ERROR] Refusing to mark order paid; invoice '%s' amount/currency does not match the checkout snapshot", $invoice->getId()), \PrestaShopLogger::LOG_SEVERITY_LEVEL_ERROR, null, 'Order', $order->id);
@@ -606,7 +615,11 @@ class Processor
 			$orderStatus = (string) $this->configuration->get(Constants::CONFIGURATION_ORDER_STATE_CONFIRMING);
 		}
 
-		if ($invoice->isSettled()) {
+		// isSettled() in the SDK is true for the PaidLate additional status as
+		// well (an Expired invoice paid with an unconfirmed, replaceable
+		// transaction), so only an invoice with status Settled may promote the
+		// order to paid.
+		if (Invoice::STATUS_SETTLED === $invoice->getStatus()) {
 			$orderStatus = (string) $this->configuration->get(Constants::CONFIGURATION_ORDER_STATE_PAID);
 		}
 
