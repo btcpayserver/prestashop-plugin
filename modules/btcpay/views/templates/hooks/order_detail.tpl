@@ -9,6 +9,8 @@
       <p class="text-muted mb-0"><strong>Status</strong></p>
         {if $invoice->isInvalid()}
           <span class="tag tag-danger tag-pill">{if $invoice->isMarked()}Marked invalid via BTCPay Server{else}Payment failed{/if}</span>
+        {elseif $invoice->isExpired()}
+          <span class="tag tag-danger tag-pill">Invoice expired{if $invoice->isPaidLate()} (payment received late){/if}</span>
         {elseif $invoice->isSettled()}
           <span class="tag tag-success tag-pill">{if $invoice->isMarked()}Marked paid via BTCPay Server{else}Paid (and confirmed){/if}</span>
           {if $invoice->isOverPaid()}<span class="tag tag-info tag-pill">Overpaid</span>{/if}
@@ -19,8 +21,6 @@
           <span class="tag tag-warning tag-pill">Partially paid (awaiting more funds)</span>
         {elseif $invoice->isNew()}
           <span class="tag tag-info tag-pill">Awaiting payment</span>
-        {elseif $invoice->isExpired()}
-          <span class="tag tag-danger tag-pill">Invoice expired</span>
         {/if}
     </div>
   </div>

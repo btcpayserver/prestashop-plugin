@@ -17,6 +17,8 @@
             <p class="mb-0">
               {if $invoice->isInvalid()}
                 <span class="badge badge-danger rounded font-size-100">{if $invoice->isMarked()}Marked invalid via BTCPay Server{else}Payment failed{/if}</span>
+              {elseif $invoice->isExpired()}
+                <span class="badge badge-danger rounded font-size-100">Invoice expired{if $invoice->isPaidLate()} (payment received late){/if}</span>
               {elseif $invoice->isSettled()}
                 <span class="badge badge-success rounded font-size-100">{if $invoice->isMarked()}Marked paid via BTCPay Server{else}Paid (and confirmed){/if}</span>
                 {if $invoice->isOverPaid()}<span class="badge badge-info rounded font-size-100">Overpaid</span>{/if}
@@ -27,8 +29,6 @@
                 <span class="badge badge-warning rounded font-size-100">Partially paid (awaiting more funds)</span>
               {elseif $invoice->isNew()}
                 <span class="badge badge-info rounded font-size-100">Awaiting payment</span>
-              {elseif $invoice->isExpired()}
-                <span class="badge badge-danger rounded font-size-100">Invoice expired</span>
               {/if}
             </p>
           </div>
