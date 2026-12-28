@@ -153,13 +153,9 @@ class Processor
 			return;
 		}
 
-		// Only an invoice whose status is Settled proves the payment. The SDK's
-		// isSettled() also returns true for an Expired invoice whose
-		// additionalStatus is PaidLate (the payment may be an unconfirmed,
-		// replaceable transaction), and isMarked() is also true for invoices the
-		// merchant marked invalid. A manual "mark paid" sets the Settled status,
-		// so the status field covers both settlement paths.
-		if (Invoice::STATUS_SETTLED === $invoice->getStatus()) {
+		// Only a Settled invoice may move the order to paid; a manual "mark paid"
+		// sets the Settled status as well, so both settlement paths are covered.
+		if ($this->invoiceIsSettled($invoice)) {
 			$orderStatus = (string) $this->configuration->get(Constants::CONFIGURATION_ORDER_STATE_PAID);
 		}
 
@@ -202,14 +198,11 @@ class Processor
 		// Grab the invoice from the server
 		$invoice = $this->client->invoice()->getInvoice($storeID, $bitcoinPayment->getInvoiceId());
 
-		// Change the order status if needed
+		// Change the order status if needed. A manually invalidated invoice has
+		// the Invalid status, so isMarked() (also true for invoices the merchant
+		// marked paid) is not used here.
 		if ($invoice->isInvalid() || $invoice->isExpired()) {
 			// Expiration for the invoice has passed, so mark it failed
-			$orderStatus = (string) $this->configuration->get(Constants::CONFIGURATION_ORDER_STATE_FAILED);
-		}
-
-		// Transaction was marked as invalid via BTCPay Server
-		if ($invoice->isMarked()) {
 			$orderStatus = (string) $this->configuration->get(Constants::CONFIGURATION_ORDER_STATE_FAILED);
 		}
 
@@ -406,7 +399,7 @@ class Processor
 			$invoice->isProcessing(),
 			$invoice->isPaidLate(),
 			$invoice->isOverpaid(),
-			Invoice::STATUS_SETTLED === $invoice->getStatus()
+			$this->invoiceIsSettled($invoice)
 		)) {
 			\PrestaShopLogger::addLog(\sprintf("[INFO] Invoice '%s' has not received a payment yet, skipping order creation", $invoice->getId()), \PrestaShopLogger::LOG_SEVERITY_LEVEL_INFORMATIVE, null, 'BitcoinPayment', $bitcoinPayment->getId());
 
@@ -534,10 +527,9 @@ class Processor
 			return false;
 		}
 
-		// Never mark an order paid unless the invoice status itself is Settled;
-		// Expired/Invalid invoices with PaidLate or Marked additional statuses must
-		// not complete payment.
-		if ($targetPaid && Invoice::STATUS_SETTLED !== $invoice->getStatus()) {
+		// Never mark an order paid unless the invoice itself is Settled (see
+		// invoiceIsSettled()); Expired/Invalid invoices must not complete payment.
+		if ($targetPaid && !$this->invoiceIsSettled($invoice)) {
 			\PrestaShopLogger::addLog(\sprintf("[ERROR] Refusing to mark order paid; invoice '%s' has status '%s' instead of 'Settled'", $invoice->getId(), $invoice->getStatus()), \PrestaShopLogger::LOG_SEVERITY_LEVEL_ERROR, null, 'Order', $order->id);
 
 			return false;
@@ -615,11 +607,7 @@ class Processor
 			$orderStatus = (string) $this->configuration->get(Constants::CONFIGURATION_ORDER_STATE_CONFIRMING);
 		}
 
-		// isSettled() in the SDK is true for the PaidLate additional status as
-		// well (an Expired invoice paid with an unconfirmed, replaceable
-		// transaction), so only an invoice with status Settled may promote the
-		// order to paid.
-		if (Invoice::STATUS_SETTLED === $invoice->getStatus()) {
+		if ($this->invoiceIsSettled($invoice)) {
 			$orderStatus = (string) $this->configuration->get(Constants::CONFIGURATION_ORDER_STATE_PAID);
 		}
 
@@ -661,6 +649,17 @@ class Processor
 		$state = new \OrderState((int) $orderStatus);
 
 		return \Validate::isLoadedObject($state) && (bool) $state->paid;
+	}
+
+	/**
+	 * Only the primary invoice status proves settlement. The SDK's isSettled()
+	 * also returns true for the PaidLate additional status (an Expired invoice
+	 * paid with an unconfirmed, replaceable transaction), and isMarked() is true
+	 * for invoices the merchant marked invalid as well as for marked paid ones.
+	 */
+	private function invoiceIsSettled(Invoice $invoice): bool
+	{
+		return Invoice::STATUS_SETTLED === $invoice->getStatus();
 	}
 
 	private function protectsOrders(): bool

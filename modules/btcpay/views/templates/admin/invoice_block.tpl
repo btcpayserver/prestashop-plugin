@@ -18,8 +18,8 @@
               {if $invoice->isInvalid()}
                 <span class="badge badge-danger rounded font-size-100">{if $invoice->isMarked()}Marked invalid via BTCPay Server{else}Payment failed{/if}</span>
               {elseif $invoice->isExpired()}
-                <span class="badge badge-danger rounded font-size-100">Invoice expired{if $invoice->isPaidLate()} (payment received late){/if}</span>
-              {elseif $invoice->isSettled()}
+                <span class="badge badge-danger rounded font-size-100">Invoice expired{if $invoice->isPaidLate()} (payment received late){elseif $invoice->isPartiallyPaid()} (partially paid){/if}</span>
+              {elseif $invoice->getStatus() === 'Settled'}
                 <span class="badge badge-success rounded font-size-100">{if $invoice->isMarked()}Marked paid via BTCPay Server{else}Paid (and confirmed){/if}</span>
                 {if $invoice->isOverPaid()}<span class="badge badge-info rounded font-size-100">Overpaid</span>{/if}
               {elseif $invoice->isProcessing()}
