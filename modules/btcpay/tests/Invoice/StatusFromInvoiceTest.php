@@ -59,24 +59,18 @@ class StatusFromInvoiceTest extends TestCase
 
 	public function testExpiredPaidLateInvoiceNeverMarksOrderPaid(): void
 	{
-		// The SDK's isSettled() also returns true for PaidLate, and BTCPay leaves
-		// an invoice that is paid after expiration in the Expired status (possibly
-		// with an unconfirmed, replaceable payment). Only the status field proves
-		// settlement, so this invoice must stay confirming.
-		$invoice = new Invoice([
-			'id'               => 'invoice-1',
-			'status'           => Invoice::STATUS_EXPIRED,
-			'additionalStatus' => Invoice::ADDITIONAL_STATUS_PAID_LATE,
-		]);
-		$this->assertTrue($invoice->isSettled(), 'Sanity check: SDK isSettled() treats PaidLate as settled');
-
+		// BTCPay leaves an invoice that is paid after expiration in the Expired
+		// status (possibly with an unconfirmed, replaceable payment). Only the
+		// status field proves settlement, so this invoice must stay confirming.
 		$this->assertSame(self::STATE_CONFIRMING, $this->statusFromInvoice(Invoice::STATUS_EXPIRED, Invoice::ADDITIONAL_STATUS_PAID_LATE));
 	}
 
 	public function testProcessingAndPartialStatesRemainUnpaid(): void
 	{
 		$this->assertSame(self::STATE_CONFIRMING, $this->statusFromInvoice(Invoice::STATUS_PROCESSING, 'None'));
+		$this->assertSame(self::STATE_CONFIRMING, $this->statusFromInvoice(Invoice::STATUS_PROCESSING, Invoice::ADDITIONAL_STATUS_PAID_OVER));
 		$this->assertSame(self::STATE_WAITING, $this->statusFromInvoice(Invoice::STATUS_NEW, Invoice::ADDITIONAL_STATUS_PAID_PARTIAL));
+		$this->assertSame(self::STATE_WAITING, $this->statusFromInvoice(Invoice::STATUS_EXPIRED, Invoice::ADDITIONAL_STATUS_PAID_PARTIAL));
 	}
 
 	public function testExpiredUnpaidInvoiceKeepsDefaultState(): void
@@ -87,5 +81,12 @@ class StatusFromInvoiceTest extends TestCase
 	public function testInvalidInvoiceKeepsDefaultState(): void
 	{
 		$this->assertSame('77', $this->statusFromInvoice(Invoice::STATUS_INVALID, 'None', '77'));
+	}
+
+	public function testManuallyInvalidatedInvoiceKeepsDefaultState(): void
+	{
+		// An invoice the merchant marked invalid has Status=Invalid and
+		// additionalStatus=Marked; Marked alone must never imply settlement.
+		$this->assertSame('77', $this->statusFromInvoice(Invoice::STATUS_INVALID, Invoice::ADDITIONAL_STATUS_MARKED, '77'));
 	}
 }
