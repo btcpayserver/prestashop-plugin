@@ -17,39 +17,6 @@ class StatusFromInvoiceTest extends TestCase
 	/** @var Processor */
 	private $processor;
 
-	protected function setUp(): void
-	{
-		Configuration::$values = [
-			Constants::CONFIGURATION_ORDER_STATE_WAITING    => self::STATE_WAITING,
-			Constants::CONFIGURATION_ORDER_STATE_CONFIRMING => self::STATE_CONFIRMING,
-			Constants::CONFIGURATION_ORDER_STATE_PAID       => self::STATE_PAID,
-		];
-
-		$reflection = new \ReflectionClass(Processor::class);
-		$processor  = $reflection->newInstanceWithoutConstructor();
-		$property   = $reflection->getProperty('configuration');
-		$property->setAccessible(true);
-		$property->setValue($processor, new Configuration());
-
-		$this->processor = $processor;
-	}
-
-	private function statusFromInvoice(string $status, string $additionalStatus, string $default = self::STATE_WAITING): string
-	{
-		$method = new \ReflectionMethod(Processor::class, 'statusFromInvoice');
-		$method->setAccessible(true);
-
-		return $method->invoke(
-			$this->processor,
-			new Invoice([
-				'id'               => 'invoice-1',
-				'status'           => $status,
-				'additionalStatus' => $additionalStatus,
-			]),
-			$default
-		);
-	}
-
 	public function testOnlySettledStatusMarksOrderPaid(): void
 	{
 		$this->assertSame(self::STATE_PAID, $this->statusFromInvoice(Invoice::STATUS_SETTLED, 'None'));
@@ -88,5 +55,38 @@ class StatusFromInvoiceTest extends TestCase
 		// An invoice the merchant marked invalid has Status=Invalid and
 		// additionalStatus=Marked; Marked alone must never imply settlement.
 		$this->assertSame('77', $this->statusFromInvoice(Invoice::STATUS_INVALID, Invoice::ADDITIONAL_STATUS_MARKED, '77'));
+	}
+
+	protected function setUp(): void
+	{
+		Configuration::$values = [
+			Constants::CONFIGURATION_ORDER_STATE_WAITING    => self::STATE_WAITING,
+			Constants::CONFIGURATION_ORDER_STATE_CONFIRMING => self::STATE_CONFIRMING,
+			Constants::CONFIGURATION_ORDER_STATE_PAID       => self::STATE_PAID,
+		];
+
+		$reflection = new \ReflectionClass(Processor::class);
+		$processor  = $reflection->newInstanceWithoutConstructor();
+		$property   = $reflection->getProperty('configuration');
+		$property->setAccessible(true);
+		$property->setValue($processor, new Configuration());
+
+		$this->processor = $processor;
+	}
+
+	private function statusFromInvoice(string $status, string $additionalStatus, string $default = self::STATE_WAITING): string
+	{
+		$method = new \ReflectionMethod(Processor::class, 'statusFromInvoice');
+		$method->setAccessible(true);
+
+		return $method->invoke(
+			$this->processor,
+			new Invoice([
+				'id'               => 'invoice-1',
+				'status'           => $status,
+				'additionalStatus' => $additionalStatus,
+			]),
+			$default
+		);
 	}
 }
