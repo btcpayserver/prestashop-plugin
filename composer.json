@@ -21,7 +21,6 @@
   },
   "require": {
     "php": ">=8.0",
-    "ext-PDO": "*",
     "ext-bcmath": "*",
     "ext-curl": "*",
     "ext-dom": "*",
@@ -31,24 +30,25 @@
     "ext-intl": "*",
     "ext-json": "*",
     "ext-mbstring": "*",
+    "ext-pdo": "*",
     "ext-zip": "*",
     "composer/installers": "^1.12.0"
   },
   "require-dev": {
-    "dealerdirect/phpcodesniffer-composer-installer": "^1.0.0",
-    "ergebnis/composer-normalize": "^2.43.0",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.2.1",
+    "ergebnis/composer-normalize": "^2.59.0",
     "ezyang/htmlpurifier": "dev-master as 4.17.0",
     "friendsofphp/php-cs-fixer": "^3.4.0",
     "lcobucci/jwt": "dev-3.4.6-patch as 3.4.6",
-    "php-parallel-lint/php-console-highlighter": "^1.0",
+    "php-parallel-lint/php-console-highlighter": "^1.0.1",
     "php-parallel-lint/php-parallel-lint": "^1.4.0",
-    "phpoffice/phpspreadsheet": "^1.29.1",
-    "prestashop/autoindex": "^2.1",
+    "phpoffice/phpspreadsheet": "^1.30.9",
+    "prestashop/autoindex": "^2.1.0",
     "prestashop/php-dev-tools": "^5",
     "prestashop/prestashop": "^8.1.7",
     "roave/security-advisories": "dev-latest",
-    "slevomat/coding-standard": "^8.15.0",
-    "squizlabs/php_codesniffer": "^3.10.2"
+    "slevomat/coding-standard": "^8.22.1",
+    "squizlabs/php_codesniffer": "^3.13.6"
   },
   "replace": {
     "prestashop/blockreassurance": "^5.1.4",
@@ -163,7 +163,7 @@
       "@install-codestandards"
     ],
     "install-codestandards": [
-      "Dealerdirect\\Composer\\Plugin\\Installers\\PHPCodeSniffer\\Plugin::run"
+      "PHPCSStandards\\Composer\\Plugin\\Installers\\PHPCodeSniffer\\Plugin::run"
     ]
   }
 }

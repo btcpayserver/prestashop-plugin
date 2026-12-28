@@ -25,16 +25,16 @@
     "ext-intl": "*",
     "ext-json": "*",
     "ext-mbstring": "*",
-    "btcpayserver/btcpayserver-greenfield-php": "^2.8.1",
-    "composer/semver": "^3.4.2",
-    "stechstudio/backoff": "^1.4"
+    "btcpayserver/btcpayserver-greenfield-php": "^2.9.2",
+    "composer/semver": "^3.6.2",
+    "stechstudio/backoff": "^1.6"
   },
   "require-dev": {
-    "ergebnis/composer-normalize": "^2.43",
-    "phpunit/phpunit": "^9.6",
+    "ergebnis/composer-normalize": "^2.59.0",
+    "phpunit/phpunit": "^9.6.39",
     "roave/security-advisories": "dev-latest",
-    "symfony/debug-bundle": "~5.4.40",
-    "symfony/var-dumper": "~5.4.43"
+    "symfony/debug-bundle": "~5.4.45",
+    "symfony/var-dumper": "~5.4.57"
   },
   "replace": {
     "symfony/polyfill-mbstring": "*",
