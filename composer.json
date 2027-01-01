@@ -43,7 +43,7 @@
     "php-parallel-lint/php-console-highlighter": "^1.0.1",
     "php-parallel-lint/php-parallel-lint": "^1.4.0",
     "phpoffice/phpspreadsheet": "^1.30.9",
-    "prestashop/autoindex": "^2.1.0",
+    "prestashop/autoindex": "^3.0.0",
     "prestashop/php-dev-tools": "^5",
     "prestashop/prestashop": "^8.1.7",
     "roave/security-advisories": "dev-latest",
