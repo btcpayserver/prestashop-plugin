@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e318cd50ab01de05266b3969ba8c13c6",
+    "content-hash": "148eeebb1878f1d606636c17f62f8e56",
     "packages": [
         {
             "name": "composer/installers",
@@ -6471,27 +6471,28 @@
         },
         {
             "name": "prestashop/autoindex",
-            "version": "v2.1.0",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PrestaShopCorp/autoindex.git",
-                "reference": "235f3ec115432ffc32d582198ea498467b3946d0"
+                "reference": "0365e41536b32f227605aae1160efc88a150ec8d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PrestaShopCorp/autoindex/zipball/235f3ec115432ffc32d582198ea498467b3946d0",
-                "reference": "235f3ec115432ffc32d582198ea498467b3946d0",
+                "url": "https://api.github.com/repos/PrestaShopCorp/autoindex/zipball/0365e41536b32f227605aae1160efc88a150ec8d",
+                "reference": "0365e41536b32f227605aae1160efc88a150ec8d",
                 "shasum": ""
             },
             "require": {
                 "nikic/php-parser": "^4.10",
-                "php": "^8.0 || ^7.2",
+                "php": "^7.4|^8.0",
                 "symfony/console": "^3.4 || ~4.0 || ~5.0 || ~6.0",
                 "symfony/finder": "^3.4 || ~4.0 || ~5.0 || ~6.0"
             },
             "require-dev": {
-                "phpstan/phpstan": "^0.12.83",
-                "prestashop/php-dev-tools": "1.*"
+                "friendsofphp/php-cs-fixer": "^3.4",
+                "phpstan/phpstan": "^2.1",
+                "prestashop/php-dev-tools": "^5"
             },
             "bin": [
                 "bin/autoindex"
@@ -6515,9 +6516,9 @@
             "description": "Automatically add an 'index.php' in all the current or specified directories and all sub-directories.",
             "homepage": "https://github.com/PrestaShopCorp/autoindex",
             "support": {
-                "source": "https://github.com/PrestaShopCorp/autoindex/tree/v2.1.0"
+                "source": "https://github.com/PrestaShopCorp/autoindex/tree/v3.0.0"
             },
-            "time": "2022-10-10T08:35:00+00:00"
+            "time": "2026-05-14T11:04:39+00:00"
         },
         {
             "name": "prestashop/autoload",
@@ -9773,16 +9774,16 @@
         },
         {
             "name": "symfony/symfony",
-            "version": "v4.4.51",
+            "version": "4.4.x-dev",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/symfony.git",
-                "reference": "9926d13361941c4a8abef7e8d7cb8a1997409b9f"
+                "reference": "3ca9f3c796ca32deb3ce9530816fa50a0d4fef34"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/symfony/zipball/9926d13361941c4a8abef7e8d7cb8a1997409b9f",
-                "reference": "9926d13361941c4a8abef7e8d7cb8a1997409b9f",
+                "url": "https://api.github.com/repos/symfony/symfony/zipball/3ca9f3c796ca32deb3ce9530816fa50a0d4fef34",
+                "reference": "3ca9f3c796ca32deb3ce9530816fa50a0d4fef34",
                 "shasum": ""
             },
             "require": {
@@ -9960,7 +9961,7 @@
             ],
             "support": {
                 "issues": "https://github.com/symfony/symfony/issues",
-                "source": "https://github.com/symfony/symfony/tree/v4.4.51"
+                "source": "https://github.com/symfony/symfony/tree/4.4"
             },
             "funding": [
                 {
@@ -9976,7 +9977,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2023-11-10T13:31:44+00:00"
+            "time": "2024-01-02T08:29:55+00:00"
         },
         {
             "name": "tecnickcom/tcpdf",
@@ -10163,7 +10164,7 @@
         },
         {
             "name": "twig/twig",
-            "version": "v3.11.3",
+            "version": "3.11.x-dev",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/Twig.git",
@@ -10366,7 +10367,6 @@
     "prefer-lowest": false,
     "platform": {
         "php": ">=8.0",
-        "ext-pdo": "*",
         "ext-bcmath": "*",
         "ext-curl": "*",
         "ext-dom": "*",
@@ -10376,6 +10376,7 @@
         "ext-intl": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
+        "ext-pdo": "*",
         "ext-zip": "*"
     },
     "platform-dev": {},
